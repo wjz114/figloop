@@ -1,0 +1,12 @@
+#!/bin/sh
+# FigLoop launcher for macOS, Linux and Git Bash.
+here="$(cd "$(dirname "$0")/.." && pwd)"
+if [ -n "$FIGBOARD_PYTHON" ]; then exec "$FIGBOARD_PYTHON" "$here/figboard" "$@"; fi
+for py in python3 python py; do
+  # on Windows "python3" can be a store shortcut that exists but does not run
+  if "$py" -c "" >/dev/null 2>&1; then exec "$py" "$here/figboard" "$@"; fi
+done
+echo "FigLoop needs Python 3.9 or newer, and none on PATH runs in this shell." >&2
+echo "Run it with any Python you have:  <your python> \"$here/figboard\" <command>" >&2
+echo "or set FIGBOARD_PYTHON to the full path of a Python." >&2
+exit 127

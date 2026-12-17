@@ -1,0 +1,97 @@
+<!doctype html>
+<!-- FigLoop 参考页模板。复制一份到论文的图稿文件夹再填，不要改这个文件。
+     【】里是要替换的内容；每篇论文复制一个 <article>，同时在 <nav> 里加一项。
+     图片先写原网址或同文件夹的文件名，登记时用 figboard ref 参考页.html --embed 存进页面。
+     填完后，页面里不应再有【】和这类说明。 -->
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>【Figure 2 方法总览 · 参考页】</title>
+<style>
+*{box-sizing:border-box}html{scroll-padding-top:96px}
+body{margin:0;color:#15283d;background:#fff;font:16px/1.7 "Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+header,nav div,main,footer{width:min(94%,1280px);margin:auto}
+h1,h2,h3,p,ul,dl,dd,figure{margin:0}
+h1{font-size:clamp(22px,2.4vw,32px);line-height:1.35}
+h2{font-size:clamp(19px,1.8vw,26px);line-height:1.4}
+a{color:#145d7f;text-underline-offset:4px}
+header{padding:24px 0 18px}header>p{color:#506379}
+.ask{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 34px;margin-top:16px;font-size:15px}
+.ask dt,aside b,.plan h3{font-size:14px;font-weight:700;color:#166854}
+nav{position:sticky;top:0;background:#fff;z-index:2;border-block:1px solid #d6dee4}
+nav div{display:flex;flex-wrap:wrap;gap:0 clamp(18px,2.4vw,40px)}
+nav a{white-space:nowrap;text-decoration:none;font-weight:600;padding:10px 0;border-bottom:3px solid transparent}
+nav a:hover,nav a.active{color:#127461;border-color:#127461}
+article{padding:30px 0 44px;border-bottom:1px solid #c9d3dd}
+small{display:block;color:#53687a;font-size:14px}
+section{display:grid;grid-template-columns:minmax(0,2.3fr) minmax(290px,1fr);gap:3vw;align-items:center;margin-top:18px}
+/* 很宽的图：在 <article> 上加 class="wide"，读图笔记排到图下面 */
+.wide section{grid-template-columns:1fr;gap:20px}.wide aside{display:grid;grid-template-columns:repeat(3,1fr);gap:3vw;border:0;padding:0}.wide aside p{margin:0}
+figure{min-width:0}img{display:block;width:100%;max-height:76vh;object-fit:contain}
+figcaption{font-size:14px;margin-top:14px;color:#566573}figcaption a{margin-right:18px}
+aside{border-left:1px solid #d8e1e5;padding-left:22px}aside p+p{margin-top:15px}aside b{display:block}
+footer{padding:32px 0 60px}.plan{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px 40px;margin-top:18px}
+.plan ul{padding-left:1.2em}.plan li+li{margin-top:6px}
+table{border-collapse:collapse;width:100%;margin-top:26px;font-size:15px}th,td{text-align:left;vertical-align:top;padding:9px 14px 9px 0;border-top:1px solid #d6dee4}th{font-size:14px;color:#53687a}
+.source{margin-top:28px;color:#53687a;font-size:14px}
+@media(max-width:940px){.ask{grid-template-columns:1fr 1fr}section,.wide aside{display:block}aside{border:0;padding:0;margin-top:16px}.wide aside p+p{margin-top:14px}}
+</style>
+
+<header>
+  <h1>【一句话说明这页回答什么问题，例如：双循环框架，怎么让人一眼看懂？】</h1>
+  <p>【论文简称】 · 【Figure 2 方法总览】 · 【N 篇论文，M 张原图】</p>
+  <!-- 第 1 步：和用户确认过的要求 -->
+  <dl class="ask">
+    <div><dt>这张图要讲清什么</dt><dd>【读者扫一眼应该记住的一件事】</dd></div>
+    <div><dt>放在哪里</dt><dd>【会议或期刊，单栏或双栏，宽度】</dd></div>
+    <div><dt>参考范围</dt><dd>【看哪些会议、期刊或领域，哪几年】</dd></div>
+    <div><dt>喜欢和不要</dt><dd>【用户提到的偏好；没有就写“未指定”】</dd></div>
+  </dl>
+</header>
+
+<nav><div>
+  <a href="#p1">01　【方法简称】</a>
+  <a href="#plan">这张图怎么画</a>
+</div></nav>
+
+<main>
+<!-- 第 2 步：检索到的论文，一篇一个 article -->
+<article id="p1">
+  <h2>【方法简称】　【这张图最值得学的一点】</h2>
+  <small>【会议或期刊 年份】　/　【作者】　/　【Figure 编号】</small>
+  <section>
+    <figure>
+      <a href="【原图网址】" target="_blank" rel="noreferrer"><img src="【原图网址】" alt="【方法简称 Figure 编号】"></a>
+      <figcaption>【论文全名】<br><a href="【论文页网址】" target="_blank" rel="noreferrer">论文页</a><a href="【原图网址】" target="_blank" rel="noreferrer">原图 ↗</a></figcaption>
+    </figure>
+    <aside>
+      <p><b>从哪里看</b>【视线的起点和顺序，指到具体的位置、颜色和线型】</p>
+      <p><b>画法为什么有效</b>【这个画法帮读者省掉了什么理解成本】</p>
+      <p><b>对这张图的启发</b>【能借到哪个部件上；哪些不要照搬，为什么】</p>
+    </aside>
+  </section>
+</article>
+</main>
+
+<!-- 第 3 步：规划 -->
+<footer id="plan">
+  <h2>这张图怎么画</h2>
+  <div class="plan">
+    <div><h3>借过来</h3><ul><li>【画法，来自 01，用在哪个部件】</li></ul></div>
+    <div><h3>要避开</h3><ul><li>【问题，来自哪张图或上一版】</li></ul></div>
+    <div><h3>信息层级</h3><ul><li>主角：【论文的贡献，数量和正文一致】</li><li>配角：【支撑部件，画淡一些】</li><li>放进图注：【不画进图里的内容】</li></ul></div>
+  </div>
+  <table>
+    <tr><th>布局方向</th><th>怎么组织</th><th>好处和代价</th></tr>
+    <tr><td>【方向名】（推荐）</td><td>【一句话】</td><td>【一句话】</td></tr>
+    <tr><td>【方向名】</td><td>【一句话】</td><td>【一句话】</td></tr>
+  </table>
+  <p class="source">原图版权归各自权利人，这里只用于个人阅读和分析。图号按所链接的版本标注。</p>
+</footer>
+<script>
+const links=[...document.querySelectorAll('nav a')];
+function mark(){let on=links.filter(l=>document.querySelector(l.hash)?.getBoundingClientRect().top<innerHeight*.36).pop()||links[0];if(innerHeight+scrollY>=document.documentElement.scrollHeight-2)on=links.at(-1);links.forEach(l=>l.classList.toggle('active',l===on))}
+addEventListener('scroll',mark,{passive:true});addEventListener('load',mark);
+</script>
+</html>

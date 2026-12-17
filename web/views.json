@@ -1,0 +1,8 @@
+[
+  { "id": "gallery", "title": "全部版本", "module": "/web/views/gallery.js", "menu": false },
+  { "id": "version", "title": "看图", "module": "/web/views/version.js", "menu": false },
+  { "id": "reference", "title": "灵感库", "module": "/web/views/reference.js", "menu": false, "panel": false, "project": true },
+  { "id": "rules", "title": "风格 Skills", "module": "/web/views/rules.js", "menu": false, "panel": false, "project": true },
+  { "id": "map", "title": "画布模式", "icon": "branch", "hint": "所有版本摆在一张大画布上，看这张图一路是怎么改过来的", "module": "/web/views/map.js" },
+  { "id": "print", "title": "印刷预览", "icon": "page", "hint": "按论文里的实际宽度看这张图，检查字会不会太小", "module": "/web/views/print.js", "panel": false }
+]

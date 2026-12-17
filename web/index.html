@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FigLoop</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/web/brand/figloop-32.png">
+<link rel="icon" type="image/svg+xml" sizes="any" href="/web/brand/favicon.svg">
+<link rel="stylesheet" href="/web/style.css">
+<link rel="stylesheet" href="/web/custom.css">
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar">
+    <div class="side-head">
+      <img id="logo" class="logo" src="/web/brand/figloop.svg" alt="FigLoop">
+      <button class="btn line" id="show-guide" title="看一遍这个画板怎么用"></button>
+      <button class="btn line" id="toggle-list"></button>
+    </div>
+    <nav id="tree" aria-label="项目和图"></nav>
+    <p id="sync" class="side-foot-note"></p>
+  </aside>
+  <section id="main">
+    <header id="bar">
+      <div id="crumb"></div>
+      <div id="tools"></div>
+      <div id="shell-tools"></div>
+    </header>
+    <div id="view"></div>
+  </section>
+  <aside id="panel" aria-label="批注"></aside>
+</div>
+<dialog id="dialog"></dialog>
+<div id="toast" role="status" hidden></div>
+<script type="module" src="/web/app.js"></script>
+</body>
+</html>

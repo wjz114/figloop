@@ -1,0 +1,8 @@
+# FigLoop is run from its folder, not installed with pip: see INSTALL.md.
+[project]
+name = "figloop"
+version = "0.1.0"
+description = "A review board that you and your AI coding agent share while drawing research figures."
+requires-python = ">=3.9"
+license = { text = "MIT" }
+dependencies = []
