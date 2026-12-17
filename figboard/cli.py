@@ -64,12 +64,18 @@ def board_url(**params) -> str:
     return base + (f"#{urlencode(params)}" if params else "")
 
 
-def server_running() -> bool:
+def ping() -> dict:
+    """What the running board says about itself; empty if there is none."""
     try:
         with urllib.request.urlopen(f"http://127.0.0.1:{port()}/api/ping", timeout=1.5) as res:
-            return json.load(res).get("app") == "figboard"
+            answer = json.load(res)
+            return answer if answer.get("app") == "figboard" else {}
     except Exception:
-        return False
+        return {}
+
+
+def server_running() -> bool:
+    return bool(ping())
 
 
 def port_busy() -> bool:
@@ -505,6 +511,9 @@ def cmd_setup(args):
         print(f"  {name}：" + (f"已装好使用说明（{folder}）。已经开着的会话要重新打开才会用到" if new else "使用说明已是最新"))
     if store.add_example():
         print("  示例项目：已放进画板，随便试。不想看了，在左侧点归档")
+    board = ping()
+    if board and board.get("code") != store.code_stamp():  # pages are read anew, the program is not
+        print("  画板：正开着的是更新前的程序。关掉它再启动一次，更新才完整")
     if not present:
         print("  AI 工具：没找到 Claude Code 或 Codex。装好之后再运行一次；")
         print("          其他工具用 figboard install-skill --dir 它的技能文件夹。")

@@ -17,6 +17,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 from . import assistant, report, rules, store
 from .store import FigBoardError
 
+CODE = store.code_stamp()  # the program this board runs, even if its files are replaced later
 WEB = Path(__file__).resolve().parent.parent / "web"
 CUSTOM_WEB = store.HOME / "custom" / "web"  # personal pages and overrides live here
 MAX_BODY = 40 * 1024 * 1024
@@ -303,7 +304,7 @@ class Handler(BaseHTTPRequestHandler):
                 if not self._file(store.get_project(pid).root, rel, None if pdf else SANDBOX):
                     self._error(404, "没有这个文件。")
             elif path == "/api/ping":
-                self._json({"app": "figboard"})
+                self._json({"app": "figboard", "code": CODE})
             elif path == "/api/views":
                 self._json(views())
             elif path == "/api/guide":

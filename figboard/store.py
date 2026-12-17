@@ -53,6 +53,11 @@ class FigBoardError(Exception):
 
 # ---------------------------------------------------------------- basics
 
+def code_stamp() -> int:
+    """Changes when FigLoop's own Python files do."""
+    return max(file.stat().st_mtime_ns for file in Path(__file__).parent.glob("*.py"))
+
+
 def now() -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%S")
 
