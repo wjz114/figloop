@@ -4,6 +4,26 @@
 import { h, btn, toast, openDialog, onEnter } from './ui.js';
 import { api } from './api.js';
 
+/** Put a figure away or bring it back, with one click to undo. */
+export async function archiveFigure(app, fig, on = !fig.archived) {
+  const wasHere = fig.id === app.figureId;
+  await app.post('figure.update', { figure: fig.id, patch: { archived: on } });
+  await app.reload();
+  const next = app.project.figures.find(f => !f.archived);
+  if (on && next && wasHere) app.open({ figure: next.id }); // do not stay on what was just put away
+  toast(on ? `${fig.label} 已归档，文件都还在。` : `${fig.label} 已取消归档。`, 6000, on ? async () => { await archiveFigure(app, fig, false); if (wasHere) app.open({ figure: fig.id }); } : null);
+}
+
+/** The same for a whole project. */
+export async function archiveProject(app, project, on = !project.archived) {
+  const wasHere = project.id === app.projectId;
+  await app.post('project.archive', { project: project.id, archived: on });
+  await app.reload();
+  const next = app.tree.find(p => !p.archived);
+  if (on && next && wasHere) app.open({ project: next.id });
+  toast(on ? `“${project.title}”已归档，文件都还在。点左上角的项目名可以找回。` : `“${project.title}”已取消归档。`, 6000, on ? async () => { await archiveProject(app, project, false); if (wasHere) app.open({ project: project.id }); } : null);
+}
+
 /** fig: an existing figure, or null to create one in the project. */
 export function figureDialog(app, projectId, fig = null) {
   const number = h('input', { type: 'text', value: fig?.number || '', placeholder: '例如 2、S1。海报或草图可以留空' });
@@ -29,12 +49,7 @@ export function figureDialog(app, projectId, fig = null) {
       app.open({ project: projectId, figure: made.id });
     }
   };
-  const archive = async () => {
-    dlg.close();
-    await send('figure.update', { figure: fig.id, patch: { archived: !fig.archived } });
-    await app.reload();
-    toast(fig.archived ? '已取消归档。' : '已归档。在左侧“已归档的图”里可以找到，文件都还在。', 4200);
-  };
+  const archive = () => { dlg.close(); archiveFigure(app, fig); };
   for (const input of [number, title]) onEnter(input, save);
 
   const dlg = openDialog({

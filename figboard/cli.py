@@ -117,12 +117,24 @@ def cmd_link(args):
         print(f"  {folder}")
 
 
+def cmd_example(args):
+    if store.add_example(always=True):
+        print(f"已放进示例项目：{board_url(project='example')}{server_hint()}")
+    else:
+        print(f"示例项目已经在画板里了：{board_url(project='example')}{server_hint()}")
+
+
 def cmd_projects(args):
+    if args.archive or args.unarchive:
+        pid = args.archive or args.unarchive
+        store.archive_project(pid, bool(args.archive))
+        print(f"项目 {pid} 已{'归档，文件都还在' if args.archive else '取消归档'}。")
+        return
     projects = store.list_projects()
     if not projects:
         print("还没有项目。用 `figboard init 项目名 --data 数据文件夹` 建一个。")
     for p in projects:
-        mark = "" if p.exists() else "  （数据文件夹不存在）"
+        mark = ("  [已归档]" if p.archived else "") + ("" if p.exists() else "  （数据文件夹不存在）")
         print(f"{p.id}  {p.meta.get('title', '')}{mark}\n  数据：{p.root}")
         for folder in p.workdirs:
             print(f"  工作：{folder}")
@@ -491,6 +503,8 @@ def cmd_setup(args):
     for name, folder in present.items():
         new = write_skill(folder)
         print(f"  {name}：" + (f"已装好使用说明（{folder}）。已经开着的会话要重新打开才会用到" if new else "使用说明已是最新"))
+    if store.add_example():
+        print("  示例项目：已放进画板，随便试。不想看了，在左侧点归档")
     if not present:
         print("  AI 工具：没找到 Claude Code 或 Codex。装好之后再运行一次；")
         print("          其他工具用 figboard install-skill --dir 它的技能文件夹。")
@@ -545,7 +559,11 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("path", nargs="?", help="文件夹，默认是当前文件夹")
     p.add_argument("--project", required=True)
 
-    command("projects", cmd_projects, "列出所有项目")
+    p = command("projects", cmd_projects, "列出所有项目")
+    p.add_argument("--archive", metavar="项目名", help="归档一个项目：在画板里收起，不删除任何文件")
+    p.add_argument("--unarchive", metavar="项目名", help="取消归档")
+
+    command("example", cmd_example, "把自带的示例项目放进画板。第一次安装时会自动放，一般不用运行")
 
     p = scoped(command("figure", cmd_figure, "新建或修改一张图；不带参数时列出已有的图"), figure=False)
     p.add_argument("id", nargs="?", help="图名，例如 fig2")

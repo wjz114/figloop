@@ -138,6 +138,32 @@ def link_workdir(pid: str, path: Path) -> list[str]:
     return dirs
 
 
+def archive_project(pid: str, on: bool) -> None:
+    """Put a project away in the sidebar, or bring it back. Only this computer's
+    list changes; the project's own files are not touched."""
+    get_project(pid)  # complains about an unknown one
+    cfg = load_config()
+    cfg["projects"][pid].pop("archived", None)
+    if on:
+        cfg["projects"][pid]["archived"] = True
+    save_config(cfg)
+
+
+def add_example(always: bool = False) -> "Project | None":
+    """Give a new user a project to look at: a copy of example/, so that trying
+    things out changes nothing in FigLoop's own folder. Only once, and not for
+    someone who has projects already, unless `always`."""
+    cfg = load_config()
+    if "example" in cfg["projects"] or not always and (cfg["projects"] or cfg.get("example")):
+        return None
+    data = HOME / "example"
+    if not data.exists():
+        shutil.copytree(Path(__file__).resolve().parent.parent / "example", data)
+    project = init_project("example", data)
+    save_config({**load_config(), "example": True})
+    return project
+
+
 def list_projects() -> list["Project"]:
     return [Project(pid, entry) for pid, entry in load_config()["projects"].items()]
 
@@ -253,6 +279,7 @@ class Project:
         self.id = pid
         self.root = Path(entry["data"])
         self.workdirs = list(entry.get("workdirs", []))
+        self.archived = bool(entry.get("archived"))
 
     # -- reading
 
@@ -803,7 +830,7 @@ def tree() -> list[dict]:
                 "pending": sum(n["status"] in ("draft", "open") for n in notes),
             })
         out.append({"id": project.id, "title": project.meta.get("title", project.id), "data": str(project.root),
-                    "exists": project.exists(), "figures": figures,
+                    "archived": project.archived, "exists": project.exists(), "figures": figures,
                     "references": project.references() if project.exists() else []})
     return out
 

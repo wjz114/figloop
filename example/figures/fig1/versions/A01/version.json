@@ -1,0 +1,25 @@
+{
+  "id": "A01",
+  "name": "三段式总览",
+  "summary": "a 讲方法，b 用两段信号演示什么时候停，c 讲怎么训练。",
+  "group": "三段式",
+  "parent": null,
+  "mix": [],
+  "kind": "html",
+  "entry": "index.html",
+  "preview": "preview.png",
+  "size": [
+    1815.0,
+    926.0
+  ],
+  "caption": "**Adaptive EEG decoding with a stopping policy.** (a) EEG is read in 0.5 s windows. A frozen language model encodes the task instruction and the candidate labels, and the policy decides after each window to wait, predict or abstain. (b) With clear evidence the policy predicts at 1.5 s instead of reading all 4 s; with noisy channels it keeps waiting and finally abstains. (c) During training, the full trial teaches the same decoder to predict from partial trials. Signals and values are synthetic.",
+  "attachments": [
+    "attachments/fig1-A01.js"
+  ],
+  "origin": "",
+  "by": "claude-code",
+  "created": "2026-12-17T11:30:00",
+  "starred": false,
+  "archived": false,
+  "script": "fig1-A01.js"
+}

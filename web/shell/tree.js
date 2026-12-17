@@ -11,10 +11,10 @@
 // that matter (starred, or with unfinished notes). What is open is a view
 // preference, kept in app.prefs.tree.
 
-import { h, icon } from '../core/ui.js';
+import { h, icon, details } from '../core/ui.js';
 import { fold } from '../core/fold.js';
 import { thumbImg } from '../core/thumbs.js';
-import { figureDialog } from '../core/figures.js';
+import { figureDialog, archiveFigure, archiveProject } from '../core/figures.js';
 import { startDialog } from '../core/start.js';
 import { renaming, renameVersion } from '../core/rename.js';
 
@@ -45,18 +45,29 @@ export function drawTree(el, app) {
     return open;
   };
 
+  /** Put something away, or bring it back, right where it is listed. */
+  const putAway = (what, name, act) => h('button', {
+    type: 'button', class: 'icon-btn put-away', onclick: act,
+    title: what.archived ? '取消归档' : '归档：从这里收起来，不删除文件', 'aria-label': `${what.archived ? '取消归档' : '归档'} ${name}`,
+  }, icon(what.archived ? 'undo' : 'archive', 17));
+
   // ---- projects
 
-  const elsewhere = app.tree.filter(p => p !== project).reduce((n, p) => n + waiting(p), 0);
+  const elsewhere = app.tree.filter(p => p !== project && !p.archived).reduce((n, p) => n + waiting(p), 0);
+  const projectRow = p => h('div', { class: 'project-row' }, h('button', {
+    class: `pick${p === project ? ' on' : ''}`, title: p.data,
+    onclick: () => { menu.hidePopover(); if (p !== project) app.open({ project: p.id }); },
+  }, icon(p === project ? 'check' : 'folder', 16), h('span', {}, p.title), badge(waiting(p), '待你验收的批注')),
+  putAway(p, p.title, () => archiveProject(app, p)));
+  const away = app.tree.filter(p => p.archived);
   const menu = h('div', { class: 'project-menu', id: 'project-menu', popover: 'auto' },
     h('p', { class: 'hint' }, '一个项目通常是一篇论文'),
-    app.tree.map(p => h('button', {
-      class: p === project ? 'on' : '', title: p.data,
-      onclick: () => { menu.hidePopover(); if (p !== project) app.open({ project: p.id }); },
-    }, icon(p === project ? 'check' : 'folder', 16), h('span', {}, p.title), badge(waiting(p), '待你验收的批注'))),
+    app.tree.filter(p => !p.archived).map(projectRow),
+    away.length ? details('projects-away', 'projects-away', `已归档 ${away.length}`, away.map(projectRow)) : null,
     h('p', { class: 'hint' }, '加一个：在论文的文件夹里对 AI 说“用 FigLoop 建一个项目”。'));
   const switcher = h('button', { class: 'project-switch', popovertarget: 'project-menu', title: `${project.title}\n数据在 ${project.data}\n点一下换项目` },
-    h('span', {}, project.title), badge(elsewhere, '别的项目里有批注待你验收'), icon('updown', 15));
+    h('span', {}, project.title), project.archived && h('span', { class: 'chip' }, '已归档'), badge(elsewhere, '别的项目里有批注待你验收'), icon('updown', 15));
+  const bar = h('div', { class: 'project-bar' }, switcher, putAway(project, project.title, () => archiveProject(app, project)));
 
   // ---- the rail
 
@@ -65,14 +76,14 @@ export function drawTree(el, app) {
   const tile = (body, { current, title, onclick, cls = '' }) => h('button', {
     class: `tile ${cls}${current ? ' current' : ''}`, 'aria-current': current ? 'true' : null, title, onclick,
   }, body);
-  const figureTile = f => tile([
+  const figureTile = f => h('div', { class: `figure-tile${at === 'figure' && f.id === app.figureId ? ' current' : ''}` }, tile([
     f.number && h('b', {}, `Fig. ${f.number}`),
     (f.title || !f.number) && h('span', {}, f.title || f.label),
     badge(f.waiting, `${f.waiting} 条批注待你验收`),
   ], {
     current: at === 'figure' && f.id === app.figureId, title: `${f.label}\n${f.versions} 个版本`,
     onclick: () => app.open({ project: project.id, figure: f.id }),
-  });
+  }), putAway(f, f.label, () => archiveFigure(app, f)));
   const gone = project.figures.filter(f => f.archived);
   if (!project.exists) rail.push(h('p', { class: 'tree-empty', title: project.data }, '找不到数据文件夹'));
   rail.push(...project.figures.filter(f => !f.archived).map(figureTile),
@@ -155,7 +166,9 @@ export function drawTree(el, app) {
   const sameList = el.dataset.list === `${project.id}/${at}/${app.figureId}`;
   el.dataset.list = `${project.id}/${at}/${app.figureId}`;
   const railEl = h('div', { class: 'rail-figures' }, rail), listEl = h('div', { class: 'items' }, rows);
-  el.replaceChildren(switcher, menu, h('div', { class: 'cols' }, h('div', { class: 'rail' }, railEl, extra), listEl));
+  const choosing = el.querySelector('#project-menu')?.matches(':popover-open');
+  el.replaceChildren(bar, menu, h('div', { class: 'cols' }, h('div', { class: 'rail' }, railEl, extra), listEl));
+  if (choosing) menu.showPopover(); // a redraw does not close the list of projects
   railEl.scrollTop = tops[0];
   listEl.scrollTop = sameList ? tops[1] : 0;
 }

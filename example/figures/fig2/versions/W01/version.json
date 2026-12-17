@@ -1,0 +1,25 @@
+{
+  "id": "W01",
+  "name": "三栏流程",
+  "summary": "换一种排法：三个步骤各占一栏，从左读到右。",
+  "group": "三栏流程",
+  "parent": null,
+  "mix": [],
+  "kind": "html",
+  "entry": "index.html",
+  "preview": "preview.png",
+  "size": [
+    1100.0,
+    524.0
+  ],
+  "caption": "**Selective super-resolution for regional rainfall.** (1) A small U-Net predicts the expected error of bilinear upsampling for each tile. (2) The hardest 20% of tiles go to a terrain-conditioned diffusion refiner; the rest use bilinear upsampling. (3) Each refined tile is rescaled so that its mean rainfall equals the coarse cell. Maps and errors are synthetic.",
+  "attachments": [
+    "attachments/fig1_method.js"
+  ],
+  "origin": "",
+  "by": "claude-code",
+  "created": "2026-12-17T10:40:00",
+  "starred": false,
+  "archived": false,
+  "script": "fig1_method.js"
+}

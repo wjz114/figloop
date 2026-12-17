@@ -313,6 +313,28 @@ class NoteLifeTest(unittest.TestCase):
         self.assertNotEqual(rules.save(a, "paper", "another")["id"], moved)  # no reused id, so not off by accident
         self.assertNotIn(mine, rules._load(a, "me").get("off", []))
 
+    def test_h_projects_are_put_away_and_the_example_comes_once(self):
+        p = store.init_project("away", self.work / "away", "Away", self.work / "aw")
+        listed = lambda pid: next(x["archived"] for x in store.tree() if x["id"] == pid)
+        store.archive_project("away", True)
+        self.assertTrue(listed("away"))
+        self.assertEqual(store.resolve_project(cwd=self.work / "aw").id, "away")  # work in its folder still finds it
+        store.archive_project("away", False)
+        self.assertFalse(listed("away"))
+        self.assertNotIn("archived", store.load_config()["projects"]["away"])
+        with self.assertRaises(FigBoardError):
+            store.archive_project("nobody", True)
+
+        self.assertIsNone(store.add_example())  # this user has projects
+        made = store.add_example(always=True)
+        self.assertIsNone(store.add_example(always=True))
+        self.assertNotEqual(made.root.parent, Path(store.__file__).resolve().parent.parent)  # a copy
+        self.assertEqual([f["id"] for f in made.figures()], ["fig1", "fig2", "practice"])
+        self.assertEqual({n["status"] for n in made.notes("fig2")}, {"done", "answered", "standing"})
+        self.assertEqual((rules.pending(made), len(made.references())), (4, 1))
+        for file in (Path(store.__file__).resolve().parent.parent / "example").rglob("*.json"):
+            self.assertNotRegex(file.read_text(encoding="utf-8"), r"[A-Za-z]:\\\\|/Users/|/home/")  # nobody's folders
+
     def test_c_settled_notes_are_counted_once(self):
         p = store.init_project("count", self.work / "count", "Count", self.work / "c")
         p.add_figure("fig1", "one")

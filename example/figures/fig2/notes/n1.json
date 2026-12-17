@@ -1,0 +1,41 @@
+{
+  "id": "n1",
+  "version": "N01",
+  "type": "fix",
+  "anchor": {
+    "x": 0.38,
+    "y": 0.2,
+    "w": 0.12,
+    "h": 0.16
+  },
+  "target": {
+    "texts": [
+      "Small U-Net"
+    ],
+    "part": "",
+    "selector": ""
+  },
+  "edit": null,
+  "comment": "这里加一个小的 U-Net 示意图形",
+  "crop": null,
+  "status": "done",
+  "round": 1,
+  "thread": [
+    {
+      "role": "agent",
+      "by": "codex",
+      "at": "2026-12-17T10:10:00",
+      "result": "done",
+      "version": "N02",
+      "text": "在 Small U-Net 下方加了 U 形结构图，实线箭头是编码和解码路径，虚线箭头是跳跃连接。"
+    },
+    {
+      "role": "user",
+      "at": "2026-12-17T10:11:00",
+      "verdict": "accept",
+      "text": ""
+    }
+  ],
+  "created": "2026-12-17T10:05:00",
+  "updated": "2026-12-17T10:11:00"
+}

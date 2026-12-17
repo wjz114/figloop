@@ -241,7 +241,7 @@ async function route() {
   const builtIn = id => ['gallery', 'version'].includes(id) || ofProject(id);
   const wasAt = app.hash(app.params), wasBuiltIn = builtIn(app.viewId) && !!app.projectId;
 
-  const wanted = known(project) || app.projectId || known(app.prefs.project) || app.tree[0]?.id || null;
+  const wanted = known(project) || app.projectId || known(app.prefs.project) || (app.tree.find(p => !p.archived) || app.tree[0])?.id || null;
   if (wanted && (wanted !== app.projectId || !app.data)) {
     app.projectId = wanted;
     app.figureId = null;

@@ -69,6 +69,7 @@ the change.
 | `web/views/print.js` | 印刷预览: the figure at its width in the paper (`print_width` in `figure.json`, mm), with lettering measured in pt |
 | `web/core/compare.js` | Did a region change between two previews? Has no imports, because `keeps.py` runs the same file headless |
 | `web/core/keeps.js`, `figboard/keeps.py` | Check the user's keep notes against a later version: on the board, and for `figboard check` / `add`. Which notes apply is one rule, written in both (`keepsFor`, `Project.keeps_for`) |
+| `example/` | The sample project. `figboard setup` copies it to `~/.figboard/example` for someone who has no project yet. It is public: only made-up content and open-access figures with their credit, no paths and no names |
 | `figboard/rules.py` | 风格 Skills on the board, rules in the code and commands: three layers of drawing rules, proposals, what is switched off (for one paper or for all, see the head of the file), and which settled notes are new since the last distillation |
 | `agents/figboard/rules.json` | The general layer. Only rules that hold for any paper and any style; taste belongs to a user's own layer. Never reuse an id: people switch rules off by id, in every paper |
 | `web/views/rules.js`, `web/core/distill.js` | The rules page, and the suggestion to distill shown in the notes panel |

@@ -1,0 +1,21 @@
+{
+  "id": "T01",
+  "name": "三个方框",
+  "summary": "随便圈、随便改字，试试手感。",
+  "group": "",
+  "parent": null,
+  "mix": [],
+  "kind": "html",
+  "entry": "index.html",
+  "preview": "preview.png",
+  "size": [
+    1200.0,
+    520.0
+  ],
+  "attachments": [],
+  "origin": "",
+  "by": "claude-code",
+  "created": "2026-12-17T09:30:00",
+  "starred": false,
+  "archived": false
+}

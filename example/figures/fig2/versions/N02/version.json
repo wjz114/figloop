@@ -1,0 +1,25 @@
+{
+  "id": "N02",
+  "name": "加上 U-Net 小图",
+  "summary": "Small U-Net 下面加了结构小图；输出标注改成 All tiles merged。",
+  "group": "两行流程",
+  "parent": "N01",
+  "mix": [],
+  "kind": "html",
+  "entry": "index.html",
+  "preview": "preview.png",
+  "size": [
+    1120.0,
+    624.0
+  ],
+  "caption": "**Selective super-resolution for regional rainfall.** (1) A small U-Net predicts the expected error of bilinear upsampling for each tile. (2) The hardest 20% of tiles go to a terrain-conditioned diffusion refiner; the rest use bilinear upsampling. (3) Each refined tile is rescaled so that its mean rainfall equals the coarse cell. Maps and errors are synthetic.",
+  "attachments": [
+    "attachments/fig1-N02.js"
+  ],
+  "origin": "",
+  "by": "codex",
+  "created": "2026-12-17T10:20:00",
+  "starred": false,
+  "archived": false,
+  "script": "fig1-N02.js"
+}

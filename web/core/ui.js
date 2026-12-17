@@ -119,11 +119,11 @@ export function details(key, cls, summary, ...kids) {
 }
 
 let toastTimer;
-/** A line at the bottom for a moment. toast('') takes it away. */
-export function toast(message, ms = 2800) {
+/** A line at the bottom for a moment, with a way back if `undo` is given. toast('') takes it away. */
+export function toast(message, ms = 2800, undo = null) {
   const el = document.getElementById('toast');
   clearTimeout(toastTimer);
-  el.textContent = message;
+  fill(el, message, undo && h('button', { type: 'button', onclick: () => { toast(''); undo(); } }, '撤销'));
   el.hidden = !message;
   toastTimer = setTimeout(() => { el.hidden = true; }, ms);
 }

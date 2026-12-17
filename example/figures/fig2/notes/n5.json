@@ -1,0 +1,26 @@
+{
+  "id": "n5",
+  "version": "W02",
+  "type": "keep",
+  "anchor": {
+    "x": 0.165,
+    "y": 0.38,
+    "w": 0.17,
+    "h": 0.42
+  },
+  "target": {
+    "texts": [
+      "expected error per tile"
+    ],
+    "part": "",
+    "selector": ""
+  },
+  "edit": null,
+  "comment": "这张难度图的配色很清楚，保持",
+  "crop": null,
+  "status": "standing",
+  "round": 5,
+  "thread": [],
+  "created": "2026-12-17T11:08:00",
+  "updated": "2026-12-17T11:08:00"
+}

@@ -1,0 +1,57 @@
+{
+  "rules": [
+    {
+      "id": "p1",
+      "text": "雨量一律用蓝色，难度和误差一律用橙色。",
+      "when": "",
+      "from": [],
+      "created": "2026-12-17T14:07:20"
+    }
+  ],
+  "last": 1,
+  "proposals": [
+    {
+      "id": "q1",
+      "layer": "paper",
+      "text": "不用渐变、阴影、发光和剪贴画图标。箭头用细线加小的实心箭头，不用粗管子。",
+      "when": "方法图、框架图",
+      "from": [],
+      "by": "claude-code",
+      "status": "proposed",
+      "created": "2026-12-17T14:07:20"
+    },
+    {
+      "id": "q2",
+      "layer": "paper",
+      "text": "颜色按角色分配：主要贡献、第二组贡献、基础设施、状态和反馈、警告各一种。不用荧光色和青色。",
+      "when": "方法图、框架图",
+      "from": [],
+      "by": "claude-code",
+      "status": "proposed",
+      "created": "2026-12-17T14:07:20"
+    },
+    {
+      "id": "q3",
+      "layer": "paper",
+      "text": "优先让相连模块的出入口水平或垂直对齐，用一条直箭头连接。需要避让其他内容时再折线。",
+      "when": "方法图、框架图",
+      "from": [],
+      "by": "claude-code",
+      "status": "proposed",
+      "created": "2026-12-17T14:07:20"
+    },
+    {
+      "id": "q4",
+      "layer": "paper",
+      "text": "抽象的模块旁边配一张小图，画出它真实的输入、输出或结构，不只写名字。",
+      "when": "方法图、框架图",
+      "from": [
+        "fig2:n1",
+        "fig2:n3"
+      ],
+      "by": "claude-code",
+      "status": "proposed",
+      "created": "2026-12-17T14:07:20"
+    }
+  ]
+}

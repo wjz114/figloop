@@ -97,6 +97,10 @@ def version_thumb(body):
     return _project(body).save_thumb(body["figure"], body["id"], base64.b64decode(data))
 
 
+def project_archive(body):
+    return store.archive_project(body["project"], bool(body.get("archived")))
+
+
 def figure_create(body):
     return _project(body).new_figure(body.get("number", ""), body.get("title", ""))
 
@@ -172,6 +176,7 @@ ACTIONS = {
     "version.thumb": version_thumb,
     "figure.create": figure_create,
     "figure.update": figure_update,
+    "project.archive": project_archive,
     "rule.save": rule_save,
     "rule.drop": rule_drop,
     "rule.switch": rule_switch,
