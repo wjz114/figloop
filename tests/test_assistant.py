@@ -12,7 +12,7 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 from unittest import mock
 
-os.environ.setdefault("FIGBOARD_HOME", tempfile.mkdtemp(prefix="figboard-home-"))
+os.environ["FIGBOARD_HOME"] = tempfile.mkdtemp(prefix="figboard-home-")  # never the user's own folder
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from figboard import assistant, cli, server, store  # noqa: E402
