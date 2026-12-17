@@ -5,7 +5,7 @@
 
 import { h, btn, fill, toast, openDialog } from '../core/ui.js';
 import { distillDialog } from '../core/distill.js';
-import { shareDialog } from '../core/share.js';
+import { shareDialog, importDialog } from '../core/share.js';
 
 const LAYERS = [
   ['paper', '项目 Skills', '只管这篇论文，例如某个概念固定用什么颜色、叫什么名字。'],
@@ -104,7 +104,8 @@ export default {
       fill(app.bar,
         btn('加一条', { icon: 'plus', class: 'line', onclick: () => edit('加一条 Skill', { layer: 'me' }, rule => app.call('rule.save', rule)) }),
         btn('从批注里提炼', { icon: 'search', class: 'line', title: '让 AI 从你通过、退回和要求保留的批注里找出习惯', onclick: () => distillDialog(app) }),
-        btn('分享我的 Skills', { icon: 'send', class: 'line', title: '挑几条导出成文件，自己发给 FigLoop 的维护者', onclick: () => shareDialog(app) }));
+        btn('分享我的 Skills', { icon: 'send', class: 'line', title: '挑几条导出成文件，自己发给同学或 FigLoop 的维护者', onclick: () => shareDialog(app) }),
+        btn('导入', { icon: 'in', class: 'line', title: '用同学分享的 Skills：选文件，勾选想要的几条', onclick: () => importDialog(app) }));
       fill(box,
         h('h1', {}, '风格 Skills'),
         h('p', { class: 'sub' }, '教 AI 按你的风格画图，画图和改图前它都会先读这一页。每条都能单独开关，关掉的它不会照做。互相冲突时，以靠上的为准；你当场说的话最优先。'),

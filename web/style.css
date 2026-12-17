@@ -617,6 +617,13 @@ input[type=text].rename { width: auto; flex: 1; min-width: 60px; min-height: 0; 
 .share-rule label, .share-off { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; }
 .share-rule input, .share-off input { margin-top: 5px; flex: none; accent-color: var(--accent); }
 .share-rule textarea { min-height: 56px; }
+.share-rule .chip { margin-right: 8px; }
+.share-rule small { margin-left: 8px; color: var(--sub); }
+.share-rule label:has(input:disabled) { cursor: default; color: var(--sub); }
+.share .problem { color: var(--danger); }
+.share .found { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.share .found h3 { margin: 0; }
+.share .found .btn { margin-left: auto; }
 .share-preview { margin: 0; padding: 10px 12px; max-height: 220px; overflow: auto; background: var(--well); border-radius: 7px; font-size: var(--xs); white-space: pre-wrap; overflow-wrap: anywhere; }
 
 /* ---- AI tab */

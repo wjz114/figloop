@@ -47,6 +47,7 @@ const ICONS = {
   swap: 'M3 8h17l-4-4M21 16H4l4 4',
   link: 'M9 15l6-6M10 6l2-2a5 5 0 0 1 7 7l-2 2M14 18l-2 2a5 5 0 0 1-7-7l2-2',
   send: 'M3 11l18-8-8 18-2-8z',
+  in: 'M12 3v12m-5-5l5 5 5-5M4 17v4h16v-4',
   trash: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13',
   close: 'M5 5l14 14M19 5 5 19',
   stack: 'M3 4h18v7H3zM3 13h18v7H3z',
