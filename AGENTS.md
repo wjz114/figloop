@@ -74,6 +74,7 @@ the change.
 | `agents/figboard/rules.json` | The general layer. Only rules that hold for any paper and any style; taste belongs to a user's own layer. Never reuse an id: people switch rules off by id, in every paper |
 | `web/views/rules.js`, `web/core/distill.js` | The rules page, and the suggestion to distill shown in the notes panel |
 | `web/core/share.js`, `figboard/collect.py` | Sharing rules by choice: the board writes a file, the person sends it, the maintainer runs `figboard collect`. Never add an upload, a pre-ticked rule, or anything that names a paper |
+| `README.md`, `docs/guide.md` | The front page says what FigLoop is, which problems it solves and what it does, in plain words with pictures; everything in detail goes into the guide. The pictures in `docs/images/` show the sample project only, never a real paper |
 | `INSTALL.md`, `figboard setup` | Installing. The start scripts run `setup` every time, so instruction pages stay current |
 | `web/core/rename.js` | Edit a figure's or version's name where it is shown |
 | `web/core/thumbs.js` | Small pictures of versions, made in the browser and cached as `thumb.jpg` |
