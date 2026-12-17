@@ -161,14 +161,29 @@ class AssistantTest(unittest.TestCase):
         self.assertEqual(assistant.Claude.arguments([self.paper], None, False, "opus", "high")[-4:], ["--model", "opus", "--effort", "high"])
         self.assertNotIn("--model", assistant.Claude.arguments([self.paper], "x", True, "", ""))
 
-    def test_stop_and_one_at_a_time(self):
+    def test_several_figures_at_once(self):
         assistant.choose("codex")
+        self.say("第一次")
+        for fig in ("fig3", "fig4"):
+            self.project.add_figure(fig)
+        for fig in ("fig1", "fig3"):
+            assistant.start(self.project, fig, "slow")
+        self.assertEqual(assistant.working("p"), {"fig2": "done", "fig1": "running", "fig3": "running"})
+        self.assertIn("fig1、fig3 正由另一个 AI", self.heard(self.say("再改"))["text"])  # the third one, and it is told
         run = self.say("slow", until=lambda r: r.begun)
-        with self.assertRaises(store.FigBoardError):
-            assistant.start(self.project, "fig1", "hi")
+        with self.assertRaisesRegex(store.FigBoardError, "这张图"):  # one thing at a time on a figure
+            assistant.start(self.project, "fig2", "hi")
+        with self.assertRaisesRegex(store.FigBoardError, "最多同时"):
+            assistant.start(self.project, "fig4", "hi")
+        self.assertEqual(len(assistant.overview(self.project, "fig4")["full"]), 3)
+        self.assertEqual(assistant.overview(self.project, "fig2")["full"], [])
         run.stop()
         run.process.wait(10)
-        self.assertEqual(run.state, "stopped")
+        self.assertEqual(assistant.working("p"), {"fig2": "stopped", "fig1": "running", "fig3": "running"})
+        self.assertEqual(assistant.overview(self.project, "fig4")["full"], [])
+        assistant.stop_all()
+        for other in assistant.RUNS.values():
+            other.process.wait(10)
 
     def test_failure_is_shown(self):
         assistant.choose("codex")

@@ -17,6 +17,7 @@ let app = null, data = null, at = '';   // `at`: the figure `data` belongs to
 let begin = null;       // 'branch' | 'new' once the user chose how the conversation starts
 const offers = {};      // tool -> { models, efforts } it offers, once it has said so
 let timer = 0, seen = '', asked = new Set();
+let work = {}, workOf = ''; // figure -> what the AI is doing there, in project `workOf`
 
 const here = () => `${app.projectId}/${app.figureId}`;
 const toolName = () => data?.tools?.find(t => t.id === data.tool)?.name || 'AI';
@@ -29,6 +30,23 @@ export const assistant = {
   get running() { return running(); },
   get asking() { return at === here() ? data?.asks?.length || 0 : 0; },
   get name() { return toolName(); },
+  /** 'running' | 'asking' | '' for any figure of the project. The open one is known sooner than the rest. */
+  at(figure) {
+    if (at === here() && figure === app.figureId) return running() ? (data.asks.length ? 'asking' : 'running') : '';
+    const state = workOf === app.projectId ? work[figure] : '';
+    return ['running', 'asking'].includes(state) ? state : '';
+  },
+  /** The server's word on all figures. Says what happened out of sight; returns whether anything did. */
+  elsewhere(project, now) {
+    const was = workOf === project ? work : now;
+    const changed = workOf !== project || JSON.stringify(was) !== JSON.stringify(now);
+    [work, workOf] = [now, project];
+    const news = { asking: '在等你决定一步操作', done: '处理完了', failed: '没有做完，出错了' };
+    const said = Object.entries(now).filter(([fig, state]) => fig !== app.figureId && state !== was[fig] && news[state])
+      .map(([fig, state]) => `${app.data?.figures.find(f => f.id === fig)?.label || fig} ${news[state]}`);
+    if (said.length) toast(`${said.join('；')}。点左侧的图去看。`, 7000);
+    return changed;
+  },
 
   init(theApp) { app = theApp; },
 
@@ -45,7 +63,7 @@ export const assistant = {
       input.value = drafts[asking] || '';
       begin = null;
     }
-    [data, at] = [next, asking];
+    [data, at] = [{ full: [], ...next }, asking]; // a board not restarted after an update does not say `full`
     clearTimeout(timer);
     if (running()) timer = setTimeout(() => this.refresh(), 1000);
     for (const ask of data.asks || []) {
@@ -60,7 +78,7 @@ export const assistant = {
     // asked every second while the AI works: redraw only what changed
     if (!running() || JSON.stringify(was) !== JSON.stringify(data)) draw();
     const look = d => d && [d.tool, d.state, d.asks?.length].join();
-    if (look(was) !== look(data)) app.drawPanel();
+    if (look(was) !== look(data)) app.redraw(); // also the figure's own line in the sidebar
     learn(data.tool);
   },
 
@@ -267,7 +285,7 @@ const draw = whenIdle(el, () => {
   const scroll = h('div', { class: 'panel-scroll' },
     data.chat && begin ? null : talk(),
     data.asks.map(askCard), results(),
-    data.elsewhere ? h('p', { class: 'hint' }, `它正在处理 ${data.elsewhere}，一次只做一张图。`) : null,
+    data.full.length ? h('p', { class: 'hint' }, `已经有 ${data.full.length} 张图在处理：${data.full.map(id => app.data.figures.find(f => f.id === id)?.label || id).join('、')}。等一张做完，再开始这一张。`) : null,
     choosing && !live ? opening() : null);
   scroll.querySelectorAll('.ai-steps').forEach((d, i) => { d.open = !!opened[i]; });
 
@@ -280,10 +298,10 @@ const draw = whenIdle(el, () => {
       onclick: () => { begin = begin ? null : data.origin ? 'branch' : 'new'; draw(); },
     }) : null);
   const go = live ? btn('停下', { icon: 'stop', class: 'line small', onclick: async () => { await app.post('assistant.stop', {}).catch(() => {}); await assistant.refresh(); } })
-    : btn('发送', { icon: 'send', class: 'primary small', title: 'Ctrl+Enter', disabled: !!data.elsewhere, onclick: () => send(input.value) });
+    : btn('发送', { icon: 'send', class: 'primary small', title: 'Ctrl+Enter', disabled: !!data.full.length, onclick: () => send(input.value) });
   const typing = document.activeElement === input;
   fill(el, scroll, h('div', { class: 'panel-foot' },
-    open && !live ? btn(`处理 ${open} 条批注`, { icon: 'note', class: 'line', disabled: !!data.elsewhere, onclick: () => send(HANDLE) }) : null,
+    open && !live ? btn(`处理 ${open} 条批注`, { icon: 'note', class: 'line', disabled: !!data.full.length, onclick: () => send(HANDLE) }) : null,
     h('div', { class: 'composer' }, input, h('div', { class: 'row' }, pickers(live), h('span', { class: 'grow' }), go)), bar));
   if (typing && !live) input.focus();
   scroll.scrollTop = bottom && !(choosing && !live) ? scroll.scrollHeight : top;

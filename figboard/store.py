@@ -21,7 +21,9 @@ import os
 import re
 import shutil
 import struct
+import threading
 import time
+from contextlib import contextmanager
 from html import unescape
 from pathlib import Path
 
@@ -87,7 +89,7 @@ def write_json(path, data) -> None:
     """Write atomically, so a reader never sees a half-written file."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp = path.with_name(path.name + ".tmp")
+    tmp = path.with_name(f"{path.name}.{os.getpid()}-{threading.get_ident()}.tmp")  # two may write at the same moment
     tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     for attempt in range(8):  # sync tools (OneDrive) can hold the file briefly
         try:
@@ -96,6 +98,41 @@ def write_json(path, data) -> None:
         except PermissionError:
             time.sleep(0.05 * (attempt + 1))
     os.replace(tmp, path)
+
+
+_threads = threading.RLock()
+_held: set[str] = set()
+
+
+@contextmanager
+def alone(file: Path, patience: float = 15, stale: float = 10):
+    """Nobody else changes `file` meanwhile: not another thread, and not another program,
+    such as the AI working on the next figure. For reading, changing and writing back."""
+    lock = Path(file).with_name(Path(file).name + ".lock")
+    with _threads:
+        if str(lock) in _held:  # we are already inside
+            yield
+            return
+        end = time.monotonic() + patience
+        while True:
+            try:
+                os.close(os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY))
+                break
+            except (FileExistsError, PermissionError):  # Windows: the latter while the last one is being removed
+                if time.monotonic() > end:
+                    raise
+            try:
+                if time.time() - lock.stat().st_mtime > stale:  # left behind by a program that was stopped
+                    lock.unlink(missing_ok=True)
+            except OSError:
+                pass
+            time.sleep(0.02)
+        _held.add(str(lock))
+        try:
+            yield
+        finally:
+            _held.discard(str(lock))
+            lock.unlink(missing_ok=True)
 
 
 def same_or_inside(child: Path, parent: Path) -> bool:

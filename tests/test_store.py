@@ -4,6 +4,7 @@ Covers the life of a note, which is the contract between the board and agents.
 """
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import threading
@@ -272,6 +273,21 @@ class NoteLifeTest(unittest.TestCase):
         self.assertNotIn("- g1 ", rules.text(p))
         rules.switch(p, "g1", off=False, everywhere=True)
         self.assertIn("- g1 ", rules.text(p))
+
+    def test_proposals_from_several_programs_are_all_kept(self):
+        p = store.init_project("busy", self.work / "busy", "Busy", self.work / "sx")
+        code = ("import sys; sys.path.insert(0, sys.argv[1]); from figboard import rules, store; p = store.Project('p', {'data': sys.argv[2]})\n"
+                "for i in range(8): rules.propose(p, 'paper', f'{sys.argv[3]} {i}'); rules.mark_read(p)")
+        repo = str(Path(__file__).resolve().parent.parent)
+        runs = [subprocess.Popen([sys.executable, "-c", code, repo, str(p.root), who]) for who in "abcd"]
+        self.assertEqual([r.wait(60) for r in runs], [0] * 4)
+        kept = rules.overview(p)["proposals"]
+        self.assertEqual((len(kept), len({x["id"] for x in kept})), (32, 32))
+        self.assertEqual([f.name for f in p.root.glob("rules.json*")], ["rules.json"])  # no lock or half-written file stays
+        lock = p.root / "rules.json.lock"  # what a program that was stopped leaves behind
+        lock.touch()
+        os.utime(lock, (1, 1))
+        rules.propose(p, "paper", "after a crash")
 
     def test_g_rules_can_be_switched_one_by_one(self):
         a = store.init_project("swa", self.work / "swa", "A", self.work / "sa")

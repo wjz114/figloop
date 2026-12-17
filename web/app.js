@@ -279,12 +279,13 @@ function watch() {
   setInterval(async () => {
     if (document.hidden) return;
     try {
-      const { stamp, tree, assistant: talk } = await api.stamp(app.projectId);
+      const asked = app.projectId, { stamp, tree, assistant: talk, working = {} } = await api.stamp(asked);
       $('sync').textContent = '';
       const changed = (app.data && stamp !== app.data.stamp) || (seen !== null && tree !== seen);
       seen = tree;
       if (changed) await app.reload();
       guide.check();
+      if (asked === app.projectId && assistant.elsewhere(asked, working)) drawShell();
       await assistant.refresh(talk);
     } catch {
       $('sync').textContent = '连不上画板服务。请重新启动：figboard serve';

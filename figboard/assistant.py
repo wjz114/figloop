@@ -399,7 +399,12 @@ class Run:
             stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
             **(HIDDEN if WINDOWS else {"start_new_session": True}),
         )
-        message = first_message(self.project, self.figure, text) if branch_of or not self.chat else text
+        others = [fid for fid in active(self.project.id) if fid != self.figure]
+        message = text
+        if branch_of or not self.chat:
+            message = first_message(self.project, self.figure, text)
+        elif others:
+            message += f"\n\n（来自画板：{'、'.join(others)} 正由另一个 AI 同时处理。{SHARED}）"
         self._write(self.tool.opening(message))
         if self.tool is Codex:
             self.process.stdin.close()
@@ -496,6 +501,8 @@ def environment(project: store.Project, tool, port: int) -> dict:
 
 RUNS: dict[tuple[str, str], Run] = {}  # (project, figure) -> the latest run
 PORT = store.DEFAULT_PORT              # set by the server
+AT_ONCE = 3                            # figures of one project worked on at the same time; each costs its own share of the user's quota
+SHARED = "几张图共用的文件（共用的脚本、素材、数据、宏）不要改；非改不可，先在回复里问用户。"
 
 
 def chosen() -> str:
@@ -536,8 +543,15 @@ def prefer(model: str, effort: str) -> dict:
     return preference(tid)
 
 
-def active(pid: str) -> Run | None:
-    return next((run for (project, _), run in RUNS.items() if project == pid and run.state == "running"), None)
+def active(pid: str) -> dict[str, Run]:
+    """The figures of a project being worked on, each by its own run."""
+    return {fid: run for (project, fid), run in list(RUNS.items()) if project == pid and run.state == "running"}
+
+
+def working(pid: str) -> dict[str, str]:
+    """figure -> running | asking | done | failed | stopped, since the board was started."""
+    return {fid: "asking" if run.state == "running" and run.asks else run.state
+            for (project, fid), run in list(RUNS.items()) if project == pid}
 
 
 def overview(project: store.Project, fid: str) -> dict:
@@ -549,7 +563,7 @@ def overview(project: store.Project, fid: str) -> dict:
     run = RUNS.get((project.id, fid))
     if run and run.tool.id != tool and run.state != "running":
         run = None
-    busy = active(project.id)
+    others = [f for f in active(project.id) if f != fid]
     saved = {"chat": run.chat, "log": run.log} if run else load_chat(project.id, fid, tool)
     origin = project.last_chat(fid, tool)
     return {
@@ -561,7 +575,7 @@ def overview(project: store.Project, fid: str) -> dict:
         "log": saved["log"],
         "chat": bool(saved["chat"]),
         "origin": {"at": origin["at"], "figure": origin["figure"]} if origin and origin["id"] != saved["chat"] else None,
-        "elsewhere": busy.figure if busy and busy.figure != fid else "",
+        "full": others if len(others) >= AT_ONCE else [],  # no room for this figure now
     }
 
 
@@ -572,6 +586,7 @@ def first_message(project: store.Project, fid: str, text: str) -> str:
 （这条消息来自 FigLoop 画板。项目 {project.id}，图 {fid}「{store.figure_label(fig)}」。
 - 按 figboard 技能的说明做。命令直接写 `figboard <命令>`，它已经在 PATH 里；一次只运行一条，不要用管道或 && 连接。
 - 只处理这张图。除非用户要求，不要动别的图和论文正文，不要提交 git。
+- 别的图可能同时由另一个 AI 在改。{SHARED}
 - 用户在画板右侧的窄栏里看你的回复：用短句说做了什么，不贴代码。需要用户拿主意时直接在回复里问，问完就停下。
 - 用户在这里说的话不一定写成了批注，照样要做；改完同样登记成新版本。）"""
 
@@ -587,8 +602,10 @@ def start(project: store.Project, fid: str, text: str, begin: str = "") -> dict:
         raise FigBoardError("先写一句要它做什么。")
     project.figure_dir(fid)
     busy = active(project.id)
-    if busy:
-        raise FigBoardError(f"{busy.tool.name} 正在处理 {busy.figure}。等它做完，或者先让它停下。")
+    if fid in busy:
+        raise FigBoardError(f"{busy[fid].tool.name} 正在处理这张图。等它做完，或者先让它停下。")
+    if len(busy) >= AT_ONCE:
+        raise FigBoardError(f"已经有 {len(busy)} 张图在处理（{'、'.join(busy)}），最多同时 {AT_ONCE} 张。等一张做完，或者先让它停下。")
     run = Run(project, fid, TOOLS[tool])
     origin = None
     if begin == "branch":

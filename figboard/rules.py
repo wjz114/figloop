@@ -21,6 +21,7 @@ project. Rejected ones stay there, so they are not proposed again.
 from __future__ import annotations
 
 import re
+from functools import wraps
 from pathlib import Path
 
 from . import store
@@ -120,6 +121,16 @@ def signals(project: Project, everything: bool = False) -> list[tuple[str, dict]
 
 # ---------------------------------------------------------------- writing
 
+def _one_at_a_time(change):
+    """Several AIs may work on this project, each on its own figure, and all propose rules."""
+    @wraps(change)
+    def locked(project: Project, *args, **kwargs):
+        with store.alone(project.root / "rules.json"):
+            return change(project, *args, **kwargs)
+    return locked
+
+
+@_one_at_a_time
 def save(project: Project, layer: str, text: str, when: str = "", rid: str | None = None, source: list[str] | None = None) -> dict:
     """Add a rule, or change rule `rid`, which may move it to the other layer."""
     text = _clean(text)
@@ -145,6 +156,7 @@ def save(project: Project, layer: str, text: str, when: str = "", rid: str | Non
     return rule
 
 
+@_one_at_a_time
 def drop(project: Project, rid: str) -> None:
     """Delete a rule of the paper or the user; switch off a general one for every paper."""
     layer = _layer(rid)
@@ -156,6 +168,7 @@ def drop(project: Project, rid: str) -> None:
         write_json(_file(project, layer), data)
 
 
+@_one_at_a_time
 def switch(project: Project, rid: str, off: bool, everywhere: bool = False) -> None:
     """Stop or go on using a rule, or a whole layer by its name, in this paper.
     `everywhere`: in every paper that has not decided otherwise."""
@@ -179,6 +192,7 @@ def switch(project: Project, rid: str, off: bool, everywhere: bool = False) -> N
         write_json(_file(project, "paper"), {**paper, "use": use})
 
 
+@_one_at_a_time
 def propose(project: Project, layer: str, text: str, when: str = "", source: list[str] | None = None, by: str = "") -> dict:
     _file(project, layer)  # checks the layer
     text = _clean(text)
@@ -198,6 +212,7 @@ def propose(project: Project, layer: str, text: str, when: str = "", source: lis
     return item
 
 
+@_one_at_a_time
 def decide(project: Project, qid: str, accept: bool, **changes) -> dict:
     """The user's answer to a proposal. `changes` may carry an edited text, when or layer."""
     item = _find([p for p in _load(project, "paper").get("proposals", []) if p["status"] == "proposed"], qid)
@@ -212,6 +227,7 @@ def decide(project: Project, qid: str, accept: bool, **changes) -> dict:
     return result
 
 
+@_one_at_a_time
 def mark_read(project: Project) -> None:
     """An agent was shown the notes so far; mark_distilled() counts from here."""
     data = _load(project, "paper")
@@ -219,6 +235,7 @@ def mark_read(project: Project) -> None:
     write_json(_file(project, "paper"), data)
 
 
+@_one_at_a_time
 def mark_distilled(project: Project) -> None:
     """The notes an agent has read are done with; later ones still count."""
     data = _load(project, "paper")

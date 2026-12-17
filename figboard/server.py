@@ -324,7 +324,7 @@ class Handler(BaseHTTPRequestHandler):
                 self._json({"models": assistant.models(tool), "efforts": assistant.efforts(tool, "")})
             elif path == "/api/stamp":
                 project = query.get("project")
-                self._json({"assistant": assistant.stamp(project or ""), "stamp": stamp(store.get_project(project)) if project else "", "tree": store.tree_stamp() + "|" + "|".join(map(rules.stamp, store.list_projects()))})
+                self._json({"assistant": assistant.stamp(project or ""), "working": assistant.working(project or ""), "stamp": stamp(store.get_project(project)) if project else "", "tree": store.tree_stamp() + "|" + "|".join(map(rules.stamp, store.list_projects()))})
             elif path == "/api/inbox":
                 project = store.get_project(query.get("project", ""))
                 self._json({"text": report.inbox(project, query.get("figure", "")) + report.habits(project)})

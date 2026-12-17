@@ -179,6 +179,10 @@ img.logo { display: block; height: auto; }
 #tree .tile.current { background: #00000017; } /* as in the Finder: grey for the way here, blue for where you are */
 .tile.current > span:not(.badge) { color: var(--ink); }
 .tile .badge { position: absolute; right: 5px; top: 7px; }
+/* what the AI is doing on this figure */
+.tile .ai-at { display: flex; align-items: center; gap: 5px; margin-top: 2px; font-style: normal; font-size: 12px; font-weight: 600; color: var(--accent); white-space: nowrap; }
+.tile .ai-at.asking { color: #b34700; }
+.tile .ai-at .spin { width: 10px; height: 10px; }
 /* a figure's archive button: on the selected one, and where the pointer is */
 .figure-tile { position: relative; }
 #tree .figure-tile .put-away { position: absolute; right: 3px; top: 5px; opacity: 0; }

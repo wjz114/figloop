@@ -76,10 +76,15 @@ export function drawTree(el, app) {
   const tile = (body, { current, title, onclick, cls = '' }) => h('button', {
     class: `tile ${cls}${current ? ' current' : ''}`, 'aria-current': current ? 'true' : null, title, onclick,
   }, body);
+  const aiAt = f => {
+    const state = app.assistant.at(f.id);
+    return state && h('em', { class: `ai-at ${state}` }, state === 'asking' ? icon('help', 13) : h('span', { class: 'spin' }), state === 'asking' ? '等你回答' : '处理中');
+  };
   const figureTile = f => h('div', { class: `figure-tile${at === 'figure' && f.id === app.figureId ? ' current' : ''}` }, tile([
     f.number && h('b', {}, `Fig. ${f.number}`),
     (f.title || !f.number) && h('span', {}, f.title || f.label),
     badge(f.waiting, `${f.waiting} 条批注待你验收`),
+    aiAt(f),
   ], {
     current: at === 'figure' && f.id === app.figureId, title: `${f.label}\n${f.versions} 个版本`,
     onclick: () => app.open({ project: project.id, figure: f.id }),
